@@ -1,6 +1,6 @@
 import { module, test } from 'qunit';
 import { setupRenderingTest } from 'ember-qunit';
-import { render } from '@ember/test-helpers';
+import { clearRender, render } from '@ember/test-helpers';
 import hbs from 'htmlbars-inline-precompile';
 import { setBreakpoint } from 'ember-responsive/test-support';
 
@@ -24,6 +24,16 @@ module('Integration | Helper | media', function (hooks) {
 
     await render(hbs`{{#if (media 'tablet')}}Is tablet{{/if}}`);
     assert.strictEqual(this.element.textContent.trim(), '');
+  });
+
+  test('it stops listening when the helper is destroyed', async function (assert) {
+    const media = this.owner.lookup('service:media');
+
+    await render(hbs`{{media 'isDesktop'}}`);
+    assert.true(media.has('mediaChanged'));
+
+    await clearRender();
+    assert.false(media.has('mediaChanged'));
   });
 
   test('it recomputes when breakpoints change', async function (assert) {
