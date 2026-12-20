@@ -6,7 +6,12 @@ export default class Media extends Helper {
 
   constructor() {
     super(...arguments);
-    this.media.on('mediaChanged', () => this.recompute());
+    this.media.on('mediaChanged', this, this.recompute);
+  }
+
+  willDestroy() {
+    this.media.off('mediaChanged', this, this.recompute);
+    super.willDestroy(...arguments);
   }
 
   compute = ([prop]) => this.media[prop];
